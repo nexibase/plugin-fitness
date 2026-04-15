@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, use } from 'react'
+import { useEffect, useState, useCallback, useRef, use } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -39,15 +39,30 @@ export default function FitnessAdminApplicationDetailPage({
 
   const [app, setApp] = useState<Application | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<'notFound' | 'error' | null>(null)
   const [noteDraft, setNoteDraft] = useState('')
   const [saving, setSaving] = useState(false)
   const [savedFlash, setSavedFlash] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [operationError, setOperationError] = useState<string | null>(null)
+  const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (savedTimeoutRef.current !== null) clearTimeout(savedTimeoutRef.current)
+    }
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     try {
       const res = await fetch(`/api/admin/fitness/applications/${id}`)
+      if (res.status === 404) {
+        setApp(null)
+        setLoadError('notFound')
+        return
+      }
       if (!res.ok) throw new Error(String(res.status))
       const data = (await res.json()) as { application: Application }
       setApp(data.application)
@@ -55,6 +70,7 @@ export default function FitnessAdminApplicationDetailPage({
     } catch (err) {
       console.error('failed to load application:', err)
       setApp(null)
+      setLoadError('error')
     } finally {
       setLoading(false)
     }
@@ -65,6 +81,7 @@ export default function FitnessAdminApplicationDetailPage({
   async function changeStatus(next: ApplicationStatus) {
     if (!app || app.status === next || saving) return
     setSaving(true)
+    setOperationError(null)
     try {
       const res = await fetch(`/api/admin/fitness/applications/${id}`, {
         method: 'PATCH',
@@ -76,6 +93,7 @@ export default function FitnessAdminApplicationDetailPage({
       setApp(data.application)
     } catch (err) {
       console.error('failed to update status:', err)
+      setOperationError(t('operationError'))
     } finally {
       setSaving(false)
     }
@@ -85,6 +103,7 @@ export default function FitnessAdminApplicationDetailPage({
     if (!app || saving) return
     setSaving(true)
     setSavedFlash(false)
+    setOperationError(null)
     try {
       const res = await fetch(`/api/admin/fitness/applications/${id}`, {
         method: 'PATCH',
@@ -95,9 +114,14 @@ export default function FitnessAdminApplicationDetailPage({
       const data = (await res.json()) as { application: Application }
       setApp(data.application)
       setSavedFlash(true)
-      setTimeout(() => setSavedFlash(false), 2000)
+      if (savedTimeoutRef.current !== null) clearTimeout(savedTimeoutRef.current)
+      savedTimeoutRef.current = setTimeout(() => {
+        setSavedFlash(false)
+        savedTimeoutRef.current = null
+      }, 2000)
     } catch (err) {
       console.error('failed to save note:', err)
+      setOperationError(t('operationError'))
     } finally {
       setSaving(false)
     }
@@ -107,12 +131,14 @@ export default function FitnessAdminApplicationDetailPage({
     if (deleting) return
     if (!confirm(t('confirmDelete'))) return
     setDeleting(true)
+    setOperationError(null)
     try {
       const res = await fetch(`/api/admin/fitness/applications/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error(String(res.status))
       router.push('/admin/fitness/applications')
     } catch (err) {
       console.error('failed to delete:', err)
+      setOperationError(t('operationError'))
       setDeleting(false)
     }
   }
@@ -142,7 +168,9 @@ export default function FitnessAdminApplicationDetailPage({
               {t('backToList')}
             </Link>
           </Button>
-          <p className="mt-6 text-muted-foreground">{t('empty')}</p>
+          <p className="mt-6 text-muted-foreground">
+            {loadError === 'notFound' ? t('notFound') : t('loadError')}
+          </p>
         </main>
       </div>
     )
@@ -232,9 +260,15 @@ export default function FitnessAdminApplicationDetailPage({
             </CardContent>
           </Card>
 
+          {operationError && (
+            <div className="md:col-span-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              {operationError}
+            </div>
+          )}
+
           <Card className="md:col-span-2 border-destructive/40">
             <CardContent className="flex items-center justify-between p-4">
-              <p className="text-sm text-muted-foreground">{t('confirmDelete')}</p>
+              <p className="text-sm text-muted-foreground">{t('delete')}</p>
               <Button variant="destructive" onClick={remove} disabled={deleting}>
                 <Trash2 className="mr-2 h-4 w-4" />
                 {t('delete')}

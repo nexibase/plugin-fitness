@@ -35,9 +35,11 @@ export default function FitnessAdminApplicationsPage() {
   const t = useTranslations('fitness.admin')
   const [rows, setRows] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
+    setLoadFailed(false)
     try {
       const res = await fetch('/api/admin/fitness/applications')
       if (!res.ok) throw new Error(String(res.status))
@@ -46,6 +48,7 @@ export default function FitnessAdminApplicationsPage() {
     } catch (err) {
       console.error('failed to load applications:', err)
       setRows([])
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
@@ -66,6 +69,8 @@ export default function FitnessAdminApplicationsPage() {
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t('loading')}
               </div>
+            ) : loadFailed ? (
+              <div className="p-12 text-center text-destructive">{t('loadError')}</div>
             ) : rows.length === 0 ? (
               <div className="p-12 text-center text-muted-foreground">{t('empty')}</div>
             ) : (

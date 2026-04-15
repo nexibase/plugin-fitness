@@ -37,6 +37,9 @@
     "admin": {
       "listTitle": "Fitness Applications",
       "empty": "No applications yet.",
+      "notFound": "Application not found.",
+      "loadError": "Failed to load. Please try again.",
+      "operationError": "Update failed. Please try again.",
       "loading": "Loading…",
       "columns": {
         "created": "Created",
