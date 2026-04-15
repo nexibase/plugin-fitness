@@ -17,10 +17,14 @@ export async function GET(request: NextRequest) {
       ? { status: statusParam }
       : {}
 
-  const applications = await prisma.fitnessApplication.findMany({
-    where,
-    orderBy: { createdAt: 'desc' },
-  })
-
-  return NextResponse.json({ applications })
+  try {
+    const applications = await prisma.fitnessApplication.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+    })
+    return NextResponse.json({ applications })
+  } catch (err) {
+    console.error('[fitness] failed to list applications:', err)
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+  }
 }

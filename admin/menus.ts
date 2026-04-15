@@ -1,11 +1,11 @@
 export default [
   {
-    label: 'fitness.adminMenu.group',
+    label: 'Fitness',
     icon: 'Dumbbell',
     isGroup: true,
     children: [
       {
-        label: 'fitness.adminMenu.applications',
+        label: 'Applications',
         icon: 'ClipboardList',
         path: '/admin/fitness/applications',
       },

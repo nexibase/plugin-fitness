@@ -26,10 +26,14 @@ export async function GET(
   const id = parseId(raw)
   if (id === null) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
 
-  const application = await prisma.fitnessApplication.findUnique({ where: { id } })
-  if (!application) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  return NextResponse.json({ application })
+  try {
+    const application = await prisma.fitnessApplication.findUnique({ where: { id } })
+    if (!application) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    return NextResponse.json({ application })
+  } catch (err) {
+    console.error('[fitness] failed to fetch application:', err)
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+  }
 }
 
 export async function PATCH(
