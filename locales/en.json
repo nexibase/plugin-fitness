@@ -1,3 +1,68 @@
 {
-  "fitness": {}
+  "fitness": {
+    "adminMenu": {
+      "group": "Fitness",
+      "applications": "Applications"
+    },
+    "landing": {
+      "heroTitle": "Train with purpose.",
+      "heroSubtitle": "Pick a membership that fits your pace, your goals, and your schedule.",
+      "ctaChoosePlan": "Choose your plan",
+      "mostPopular": "Most Popular",
+      "applyNow": "Apply Now",
+      "perMonths": "{months, plural, one {# month} other {# months}}",
+      "featuresHeading": "What's included"
+    },
+    "form": {
+      "title": "Apply for membership",
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email (optional)",
+      "plan": "Plan",
+      "submit": "Submit application",
+      "submitting": "Submitting…",
+      "genericError": "Something went wrong. Please try again.",
+      "errors": {
+        "nameRequired": "Name is required",
+        "phoneRequired": "Phone is required",
+        "emailInvalid": "Invalid email address",
+        "planInvalid": "Please choose a valid plan"
+      }
+    },
+    "thanks": {
+      "title": "Thank you!",
+      "body": "We received your application and will contact you shortly.",
+      "backToPlans": "Back to plans"
+    },
+    "admin": {
+      "listTitle": "Fitness Applications",
+      "empty": "No applications yet.",
+      "loading": "Loading…",
+      "columns": {
+        "created": "Created",
+        "name": "Name",
+        "phone": "Phone",
+        "plan": "Plan",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "view": "View",
+      "backToList": "Back to list",
+      "applicantSection": "Applicant",
+      "planSection": "Plan",
+      "statusSection": "Status",
+      "memoSection": "Memo",
+      "memoPlaceholder": "Internal note about this applicant…",
+      "save": "Save",
+      "saved": "Saved",
+      "delete": "Delete",
+      "confirmDelete": "Delete this application? This cannot be undone.",
+      "status": {
+        "pending": "Pending",
+        "contacted": "Contacted",
+        "converted": "Converted",
+        "rejected": "Rejected"
+      }
+    }
+  }
 }
